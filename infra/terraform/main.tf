@@ -64,16 +64,20 @@ module "sns_notifications" {
 module "api_backend" {
   source = "./modules/api-backend"
 
-  project_name    = local.project_name
-  lambda_zip_path = "${path.module}/lambda-placeholder.zip"
-  environment     = var.environment
-  allowed_origins = var.environment == "dev" ? [
+  project_name         = local.project_name
+  lambda_zip_path      = "${path.module}/lambda-placeholder.zip"
+  environment          = var.environment
+  custom_domain_name   = var.environment == "prod" ? "api.${data.aws_ssm_parameter.cloudflare_domain.value}" : ""
+  acm_certificate_arn  = var.environment == "prod" ? aws_acm_certificate_validation.backend[0].certificate_arn : ""
+  allowed_origins      = var.environment == "dev" ? [
     "http://localhost:3000",
     "http://localhost:3001"
   ] : [
     "https://app.${data.aws_ssm_parameter.cloudflare_domain.value}"
   ]
   common_tags = local.common_tags
+
+  depends_on = [aws_acm_certificate_validation.backend]
 }
 
 module "cloudfront" {
@@ -83,9 +87,11 @@ module "cloudfront" {
   origin_id           = "S3-${local.project_name}-frontend"
   default_root_object = "index.html"
   comment             = "${local.project_name} frontend distribution"
+  aliases             = var.environment == "prod" ? ["app.${data.aws_ssm_parameter.cloudflare_domain.value}"] : []
+  acm_certificate_arn = var.environment == "prod" ? aws_acm_certificate_validation.frontend[0].certificate_arn : ""
   common_tags         = local.common_tags
 
-  depends_on = [module.s3_buckets]
+  depends_on = [module.s3_buckets, aws_acm_certificate_validation.frontend]
 }
 
 # Update frontend bucket policy to allow CloudFront access

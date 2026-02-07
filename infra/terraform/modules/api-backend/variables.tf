@@ -21,6 +21,18 @@ variable "environment" {
   default     = "prod"
 }
 
+variable "custom_domain_name" {
+  description = "Custom domain name for API Gateway"
+  type        = string
+  default     = ""
+}
+
+variable "acm_certificate_arn" {
+  description = "ACM certificate ARN for custom domain"
+  type        = string
+  default     = ""
+}
+
 variable "common_tags" {
   description = "Common tags"
   type        = map(string)

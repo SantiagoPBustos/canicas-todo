@@ -8,6 +8,11 @@ output "api_id" {
   value       = aws_apigatewayv2_api.this.id
 }
 
+output "custom_domain_target" {
+  description = "Custom domain target for DNS"
+  value       = var.custom_domain_name != "" ? aws_apigatewayv2_domain_name.this[0].domain_name_configuration[0].target_domain_name : ""
+}
+
 output "lambda_function_name" {
   description = "Lambda function name"
   value       = aws_lambda_function.tasks.function_name

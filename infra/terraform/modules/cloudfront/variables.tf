@@ -26,6 +26,18 @@ variable "price_class" {
   default     = "PriceClass_100"
 }
 
+variable "aliases" {
+  description = "Custom domain aliases"
+  type        = list(string)
+  default     = []
+}
+
+variable "acm_certificate_arn" {
+  description = "ACM certificate ARN for custom domain"
+  type        = string
+  default     = ""
+}
+
 variable "common_tags" {
   description = "Common tags"
   type        = map(string)

@@ -12,6 +12,7 @@ resource "aws_cloudfront_distribution" "this" {
   default_root_object = var.default_root_object
   comment             = var.comment
   price_class         = var.price_class
+  aliases             = var.aliases
 
   origin {
     domain_name              = var.origin_domain_name
@@ -57,7 +58,10 @@ resource "aws_cloudfront_distribution" "this" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
+    cloudfront_default_certificate = var.acm_certificate_arn == ""
+    acm_certificate_arn            = var.acm_certificate_arn != "" ? var.acm_certificate_arn : null
+    ssl_support_method             = var.acm_certificate_arn != "" ? "sni-only" : null
+    minimum_protocol_version       = var.acm_certificate_arn != "" ? "TLSv1.2_2021" : null
   }
 
   tags = var.common_tags

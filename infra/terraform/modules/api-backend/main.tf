@@ -164,3 +164,25 @@ resource "aws_apigatewayv2_route" "delete_task" {
   route_key = "DELETE /tasks/{id}"
   target    = "integrations/${aws_apigatewayv2_integration.tasks.id}"
 }
+
+# Custom Domain Name
+resource "aws_apigatewayv2_domain_name" "this" {
+  count       = var.custom_domain_name != "" ? 1 : 0
+  domain_name = var.custom_domain_name
+
+  domain_name_configuration {
+    certificate_arn = var.acm_certificate_arn
+    endpoint_type   = "REGIONAL"
+    security_policy = "TLS_1_2"
+  }
+
+  tags = var.common_tags
+}
+
+# API Mapping
+resource "aws_apigatewayv2_api_mapping" "this" {
+  count       = var.custom_domain_name != "" ? 1 : 0
+  api_id      = aws_apigatewayv2_api.this.id
+  domain_name = aws_apigatewayv2_domain_name.this[0].id
+  stage       = aws_apigatewayv2_stage.default.id
+}
