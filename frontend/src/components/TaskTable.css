@@ -15,6 +15,27 @@
   border: 2px solid rgba(0, 255, 255, 0.2);
 }
 
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .task-table-container {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    top: auto;
+    transform: none;
+    width: auto;
+    max-height: 45vh;
+    padding: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .task-table-container {
+    padding: 12px;
+    max-height: 40vh;
+  }
+}
+
 .task-table-container h2 {
   margin: 0 0 20px 0;
   color: #00ffff;
@@ -23,6 +44,13 @@
   text-transform: uppercase;
   letter-spacing: 2px;
   text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+}
+
+@media (max-width: 768px) {
+  .task-table-container h2 {
+    font-size: 18px;
+    margin: 0 0 15px 0;
+  }
 }
 
 .task-table {
@@ -40,6 +68,14 @@
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.3s ease;
+}
+
+@media (max-width: 768px) {
+  .task-row {
+    padding: 10px;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
 }
 
 .task-row:hover {
@@ -61,6 +97,13 @@
   flex-shrink: 0;
 }
 
+@media (max-width: 768px) {
+  .task-color {
+    width: 10px;
+    height: 10px;
+  }
+}
+
 .task-title {
   flex: 1;
   color: #ffffff;
@@ -71,9 +114,21 @@
   white-space: nowrap;
 }
 
+@media (max-width: 768px) {
+  .task-title {
+    font-size: 12px;
+  }
+}
+
 .task-actions {
   display: flex;
   gap: 5px;
+}
+
+@media (max-width: 768px) {
+  .task-actions {
+    gap: 4px;
+  }
 }
 
 .action-btn {
@@ -89,6 +144,14 @@
   align-items: center;
   justify-content: center;
   color: #0a0a0a;
+}
+
+@media (max-width: 768px) {
+  .action-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
 }
 
 .action-btn.complete {
