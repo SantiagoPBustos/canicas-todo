@@ -12,3 +12,8 @@ output "bucket_domain_name" {
   description = "S3 bucket domain name"
   value       = aws_s3_bucket.this.bucket_domain_name
 }
+
+output "website_endpoint" {
+  description = "S3 website endpoint"
+  value       = var.enable_website ? aws_s3_bucket_website_configuration.this[0].website_endpoint : ""
+}

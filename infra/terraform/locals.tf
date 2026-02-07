@@ -56,12 +56,14 @@ locals {
   # S3 buckets
   s3_buckets = {
     artifacts = {
-      name = "${local.project_name}-artifacts-${data.aws_caller_identity.current.account_id}"
-      tags = merge(local.common_tags, { Purpose = "artifacts" })
+      name           = "${local.project_name}-artifacts-${data.aws_caller_identity.current.account_id}"
+      enable_website = false
+      tags           = merge(local.common_tags, { Purpose = "artifacts" })
     }
     frontend = {
-      name = "${local.project_name}-frontend-${data.aws_caller_identity.current.account_id}"
-      tags = merge(local.common_tags, { Purpose = "frontend-hosting" })
+      name           = "${local.project_name}-frontend-${data.aws_caller_identity.current.account_id}"
+      enable_website = true
+      tags           = merge(local.common_tags, { Purpose = "frontend-hosting" })
     }
   }
 }

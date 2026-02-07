@@ -59,3 +59,12 @@ output "dynamodb_table" {
   description = "DynamoDB table name"
   value       = module.api_backend.dynamodb_table_name
 }
+
+output "cloudfront_distribution" {
+  description = "CloudFront distribution details"
+  value = {
+    id          = module.cloudfront.distribution_id
+    domain_name = module.cloudfront.domain_name
+    url         = "https://${module.cloudfront.domain_name}"
+  }
+}

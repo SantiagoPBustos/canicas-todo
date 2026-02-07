@@ -11,8 +11,9 @@ module "s3_buckets" {
   source   = "./modules/s3"
   for_each = local.s3_buckets
 
-  bucket_name = each.value.name
-  common_tags = each.value.tags
+  bucket_name    = each.value.name
+  enable_website = each.value.enable_website
+  common_tags    = each.value.tags
 }
 
 module "codebuild" {
@@ -66,4 +67,16 @@ module "api_backend" {
   project_name    = local.project_name
   lambda_zip_path = "${path.module}/lambda-placeholder.zip"
   common_tags     = local.common_tags
+}
+
+module "cloudfront" {
+  source = "./modules/cloudfront"
+
+  origin_domain_name  = module.s3_buckets["frontend"].website_endpoint
+  origin_id           = "S3-${local.project_name}-frontend"
+  default_root_object = "index.html"
+  comment             = "${local.project_name} frontend distribution"
+  common_tags         = local.common_tags
+
+  depends_on = [module.s3_buckets]
 }
