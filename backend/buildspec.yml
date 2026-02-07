@@ -1,0 +1,31 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+  
+  pre_build:
+    commands:
+      - echo Installing dependencies...
+      - npm ci --production
+  
+  build:
+    commands:
+      - echo Build started on `date`
+      - echo Packaging Lambda function...
+  
+  post_build:
+    commands:
+      - echo Build completed on `date`
+
+artifacts:
+  files:
+    - '**/*'
+  exclude-paths:
+    - node_modules/.cache/**/*
+    - .git/**/*
+
+cache:
+  paths:
+    - 'node_modules/**/*'
