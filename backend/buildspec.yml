@@ -14,6 +14,11 @@ phases:
     commands:
       - echo Build started on `date`
       - echo Packaging Lambda function...
+      - zip -r lambda.zip . -x "*.git*" "node_modules/.cache/*"
+      - echo Uploading to S3...
+      - aws s3 cp lambda.zip s3://tasks-3d-artifacts-356491328040/backend/lambda.zip
+      - echo Updating Lambda function...
+      - aws lambda update-function-code --function-name tasks-3d-tasks --s3-bucket tasks-3d-artifacts-356491328040 --s3-key backend/lambda.zip --region us-east-1
   
   post_build:
     commands:
