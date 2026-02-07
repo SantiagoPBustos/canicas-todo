@@ -3,10 +3,10 @@ variable "bucket_name" {
   type        = string
 }
 
-variable "enable_website" {
-  description = "Enable S3 website hosting"
-  type        = bool
-  default     = false
+variable "cloudfront_distribution_arn" {
+  description = "CloudFront distribution ARN for bucket policy"
+  type        = string
+  default     = ""
 }
 
 variable "common_tags" {

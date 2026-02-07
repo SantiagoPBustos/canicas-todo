@@ -1,3 +1,11 @@
+resource "aws_cloudfront_origin_access_control" "this" {
+  name                              = "${var.origin_id}-oac"
+  description                       = "OAC for ${var.origin_id}"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
+}
+
 resource "aws_cloudfront_distribution" "this" {
   enabled             = true
   is_ipv6_enabled     = true
@@ -6,15 +14,9 @@ resource "aws_cloudfront_distribution" "this" {
   price_class         = var.price_class
 
   origin {
-    domain_name = var.origin_domain_name
-    origin_id   = var.origin_id
-
-    custom_origin_config {
-      http_port              = 80
-      https_port             = 443
-      origin_protocol_policy = "http-only"
-      origin_ssl_protocols   = ["TLSv1.2"]
-    }
+    domain_name              = var.origin_domain_name
+    origin_id                = var.origin_id
+    origin_access_control_id = aws_cloudfront_origin_access_control.this.id
   }
 
   default_cache_behavior {
@@ -34,6 +36,12 @@ resource "aws_cloudfront_distribution" "this" {
     min_ttl     = 0
     default_ttl = 3600
     max_ttl     = 86400
+  }
+
+  custom_error_response {
+    error_code         = 403
+    response_code      = 200
+    response_page_path = "/index.html"
   }
 
   custom_error_response {

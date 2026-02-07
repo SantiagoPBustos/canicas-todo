@@ -15,6 +15,12 @@ variable "lambda_function_arn" {
   default     = ""
 }
 
+variable "cloudfront_distribution_arn" {
+  description = "CloudFront distribution ARN for frontend builds"
+  type        = string
+  default     = ""
+}
+
 variable "source_type" {
   description = "Source type"
   type        = string

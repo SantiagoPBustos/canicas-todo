@@ -64,6 +64,18 @@ data "aws_iam_policy_document" "codebuild_policy" {
     }
   }
 
+  # Permisos para frontend: invalidar CloudFront
+  dynamic "statement" {
+    for_each = var.cloudfront_distribution_arn != "" ? [1] : []
+    content {
+      effect = "Allow"
+      actions = [
+        "cloudfront:CreateInvalidation"
+      ]
+      resources = [var.cloudfront_distribution_arn]
+    }
+  }
+
   # Permisos para backend: actualizar código Lambda
   dynamic "statement" {
     for_each = var.lambda_function_arn != "" ? [1] : []

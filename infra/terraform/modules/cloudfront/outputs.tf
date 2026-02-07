@@ -17,3 +17,8 @@ output "hosted_zone_id" {
   description = "CloudFront hosted zone ID"
   value       = aws_cloudfront_distribution.this.hosted_zone_id
 }
+
+output "oac_id" {
+  description = "Origin Access Control ID"
+  value       = aws_cloudfront_origin_access_control.this.id
+}

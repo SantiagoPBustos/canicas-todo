@@ -22,6 +22,8 @@ phases:
       - echo Build completed on `date`
       - echo Uploading to S3...
       - aws s3 sync dist/ s3://tasks-3d-frontend-356491328040/ --delete
+      - echo Invalidating CloudFront cache...
+      - aws cloudfront create-invalidation --distribution-id E2MCAYJNO2HPM9 --paths "/*"
 
 artifacts:
   files:
