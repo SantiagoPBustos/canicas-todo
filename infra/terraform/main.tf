@@ -1,0 +1,67 @@
+module "codecommit" {
+  source   = "./modules/codecommit"
+  for_each = local.repositories
+
+  repository_name = each.value.name
+  description     = each.value.description
+  common_tags     = each.value.tags
+}
+
+module "s3_buckets" {
+  source   = "./modules/s3"
+  for_each = local.s3_buckets
+
+  bucket_name = each.value.name
+  common_tags = each.value.tags
+}
+
+module "codebuild" {
+  source   = "./modules/codebuild"
+  for_each = local.build_projects
+
+  project_name         = each.value.name
+  description          = each.value.description
+  source_type          = each.value.source_type
+  source_location      = each.value.source_location
+  buildspec            = each.value.buildspec
+  compute_type         = each.value.compute_type
+  image                = each.value.image
+  type                 = each.value.type
+  privileged_mode      = each.value.privileged
+  artifacts_bucket     = module.s3_buckets["artifacts"].bucket_name
+  artifacts_bucket_arn = each.value.artifacts_bucket_arn
+  common_tags          = each.value.tags
+
+  depends_on = [module.codecommit, module.s3_buckets]
+}
+
+module "codepipeline" {
+  source = "./modules/codepipeline"
+
+  pipeline_name       = "${local.project_name}-pipeline"
+  artifacts_bucket    = module.s3_buckets["artifacts"].bucket_name
+  backend_repo_name   = module.codecommit["backend"].repository_name
+  frontend_repo_name  = module.codecommit["frontend"].repository_name
+  backend_build_name  = module.codebuild["backend"].project_name
+  frontend_build_name = module.codebuild["frontend"].project_name
+  common_tags         = local.common_tags
+
+  depends_on = [module.codebuild]
+}
+
+module "sns_notifications" {
+  source = "./modules/sns"
+  count  = length(var.notification_emails) > 0 ? 1 : 0
+
+  topic_name = "${local.project_name}-pipeline-notifications"
+  emails     = var.notification_emails
+  common_tags = local.common_tags
+}
+
+module "api_backend" {
+  source = "./modules/api-backend"
+
+  project_name    = local.project_name
+  lambda_zip_path = "${path.module}/lambda-placeholder.zip"
+  common_tags     = local.common_tags
+}
