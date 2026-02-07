@@ -12,8 +12,8 @@ function GlassBottle() {
 
   return (
     <group ref={bowlRef}>
-      <mesh position={[0, -2, 0]} rotation={[Math.PI, 0, 0]} castShadow receiveShadow>
-        <sphereGeometry args={[2.2, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+      <mesh position={[0, -2, 0]} rotation={[Math.PI, 0, 0]} receiveShadow>
+        <sphereGeometry args={[2.2, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
         <meshPhysicalMaterial
           color="#d0e8f2"
           transparent={true}

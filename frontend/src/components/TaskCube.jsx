@@ -23,33 +23,33 @@ function TaskCube({ task, isSelected }) {
   })
   
   const [ref, api] = useSphere(() => ({
-    mass: 1,
+    mass: 2,
     position: startPos,
     args: [radius],
     material: {
-      friction: 0.8,
-      restitution: 0.05
-    }
+      friction: 0.4,
+      restitution: 0.3
+    },
+    linearDamping: 0.3,
+    angularDamping: 0.3
   }))
 
   // Debug: log position every second
-  useFrame((state) => {
+  /*useFrame((state) => {
     if (Math.floor(state.clock.elapsedTime) % 5 === 0 && ref.current) {
       console.log(`🎱 ${task.title} pos:`, ref.current.position.toArray().map(n => n.toFixed(2)))
     }
-  })
+  })*/
 
   return (
     <mesh ref={ref} castShadow>
-      <sphereGeometry args={[radius, 32, 32]} />
+      <sphereGeometry args={[radius, 16, 16]} />
       <meshStandardMaterial
         color={task.color || '#ff6b6b'}
         emissive={task.color || '#ff6b6b'}
         emissiveIntensity={isSelected ? 0.9 : 0.4}
         roughness={0.2}
         metalness={0.7}
-        transparent={task.completed}
-        opacity={task.completed ? 0.5 : 1}
       />
     </mesh>
   )
