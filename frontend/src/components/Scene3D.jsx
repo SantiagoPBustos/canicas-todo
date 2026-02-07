@@ -1,10 +1,12 @@
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, PerspectiveCamera, Environment, ContactShadows } from '@react-three/drei'
+import { OrbitControls, PerspectiveCamera, ContactShadows } from '@react-three/drei'
 import { Physics, useSphere as usePhysicsSphere, useTrimesh } from '@react-three/cannon'
 import { useRef, useMemo } from 'react'
 import * as THREE from 'three'
 import GlassBottle from './GlassBottle'
 import TaskCube from './TaskCube'
+import WildBackground from './WildBackground'
+import Sky from './Sky'
 import './Scene3D.css'
 
 function BowlPhysics() {
@@ -55,12 +57,23 @@ function Scene3D({ tasks, selectedTask }) {
           maxPolarAngle={Math.PI / 2.05}
         />
         
-        <ambientLight intensity={0.9} />
-        <directionalLight position={[8, 8, 5]} intensity={1.5} castShadow />
-        <pointLight position={[-5, 5, -5]} intensity={0.8} color="#ffffff" />
-        <hemisphereLight args={['#ffffff', '#444444', 0.6]} />
+        <ambientLight intensity={0.5} />
+        <directionalLight 
+          position={[15, 20, 10]} 
+          intensity={2} 
+          castShadow
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
+          shadow-camera-far={50}
+          shadow-camera-left={-20}
+          shadow-camera-right={20}
+          shadow-camera-top={20}
+          shadow-camera-bottom={-20}
+        />
+        <hemisphereLight args={['#ff9966', '#8B4513', 0.6]} />
         
-        <Environment preset="sunset" />
+        <Sky />
+        <WildBackground />
         <GlassBottle />
         
         <Physics gravity={[0, -20, 0]} iterations={6} tolerance={0.01} broadphase="SAP">

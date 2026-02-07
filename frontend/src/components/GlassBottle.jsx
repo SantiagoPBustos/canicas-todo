@@ -1,7 +1,7 @@
-import { useRef } from 'react'
+import { useRef, memo } from 'react'
 import { useFrame } from '@react-three/fiber'
 
-function GlassBottle() {
+const GlassBottle = memo(function GlassBottle() {
   const bowlRef = useRef()
   
   useFrame((state) => {
@@ -33,6 +33,6 @@ function GlassBottle() {
       <pointLight position={[0, -1, 0]} intensity={0.3} color="#88ccee" distance={5} />
     </group>
   )
-}
+})
 
 export default GlassBottle
