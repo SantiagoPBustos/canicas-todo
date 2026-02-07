@@ -64,6 +64,18 @@ data "aws_iam_policy_document" "codebuild_policy" {
     }
   }
 
+  # Permisos para backend: actualizar código Lambda
+  dynamic "statement" {
+    for_each = var.lambda_function_arn != "" ? [1] : []
+    content {
+      effect = "Allow"
+      actions = [
+        "lambda:UpdateFunctionCode"
+      ]
+      resources = [var.lambda_function_arn]
+    }
+  }
+
   dynamic "statement" {
     for_each = var.privileged_mode ? [1] : []
     content {

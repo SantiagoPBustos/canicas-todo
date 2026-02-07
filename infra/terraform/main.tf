@@ -31,6 +31,7 @@ module "codebuild" {
   artifacts_bucket     = module.s3_buckets["artifacts"].bucket_name
   artifacts_bucket_arn = each.value.artifacts_bucket_arn
   frontend_bucket_arn  = each.key == "frontend" ? module.s3_buckets["frontend"].arn : ""
+  lambda_function_arn  = each.key == "backend" ? module.api_backend.lambda_function_arn : ""
   common_tags          = each.value.tags
 
   depends_on = [module.codecommit, module.s3_buckets]

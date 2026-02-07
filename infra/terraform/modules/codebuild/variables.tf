@@ -9,6 +9,12 @@ variable "description" {
   default     = ""
 }
 
+variable "lambda_function_arn" {
+  description = "Lambda function ARN for backend builds"
+  type        = string
+  default     = ""
+}
+
 variable "source_type" {
   description = "Source type"
   type        = string
