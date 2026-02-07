@@ -30,6 +30,7 @@ module "codebuild" {
   privileged_mode      = each.value.privileged
   artifacts_bucket     = module.s3_buckets["artifacts"].bucket_name
   artifacts_bucket_arn = each.value.artifacts_bucket_arn
+  frontend_bucket_arn  = each.key == "frontend" ? module.s3_buckets["frontend"].arn : ""
   common_tags          = each.value.tags
 
   depends_on = [module.codecommit, module.s3_buckets]

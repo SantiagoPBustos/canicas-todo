@@ -61,6 +61,12 @@ variable "artifacts_bucket_arn" {
   default     = ""
 }
 
+variable "frontend_bucket_arn" {
+  description = "S3 bucket ARN for frontend hosting (optional)"
+  type        = string
+  default     = ""
+}
+
 variable "common_tags" {
   description = "Common tags"
   type        = map(string)

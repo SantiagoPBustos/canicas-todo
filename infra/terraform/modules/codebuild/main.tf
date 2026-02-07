@@ -46,6 +46,24 @@ data "aws_iam_policy_document" "codebuild_policy" {
     resources = ["*"]
   }
 
+  # Permisos para frontend: subir archivos a S3 bucket de hosting
+  dynamic "statement" {
+    for_each = var.frontend_bucket_arn != "" ? [1] : []
+    content {
+      effect = "Allow"
+      actions = [
+        "s3:PutObject",
+        "s3:PutObjectAcl",
+        "s3:DeleteObject",
+        "s3:ListBucket"
+      ]
+      resources = [
+        var.frontend_bucket_arn,
+        "${var.frontend_bucket_arn}/*"
+      ]
+    }
+  }
+
   dynamic "statement" {
     for_each = var.privileged_mode ? [1] : []
     content {
