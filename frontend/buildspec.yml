@@ -14,6 +14,7 @@ phases:
     commands:
       - echo Build started on `date`
       - echo Building React app...
+      - export VITE_API_URL=https://585s0ej3f5.execute-api.us-east-1.amazonaws.com
       - npm run build
   
   post_build:
