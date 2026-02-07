@@ -101,3 +101,4 @@ aws s3 sync dist/ s3://your-frontend-bucket/
 - CloudFront: $0 (50GB free tier primer año)
 
 **Total: $0.50-2/mes**
+# Build Fri Feb  6 21:54:12 -05 2026
