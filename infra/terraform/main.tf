@@ -66,7 +66,14 @@ module "api_backend" {
 
   project_name    = local.project_name
   lambda_zip_path = "${path.module}/lambda-placeholder.zip"
-  common_tags     = local.common_tags
+  environment     = var.environment
+  allowed_origins = var.environment == "dev" ? [
+    "http://localhost:3000",
+    "http://localhost:3001"
+  ] : [
+    "https://app.${data.aws_ssm_parameter.cloudflare_domain.value}"
+  ]
+  common_tags = local.common_tags
 }
 
 module "cloudfront" {

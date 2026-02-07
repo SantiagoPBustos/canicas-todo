@@ -14,6 +14,12 @@ variable "owner" {
   type        = string
 }
 
+variable "environment" {
+  description = "Environment (dev, prod)"
+  type        = string
+  default     = "prod"
+}
+
 variable "notification_emails" {
   description = "List of emails for pipeline notifications"
   type        = list(string)
