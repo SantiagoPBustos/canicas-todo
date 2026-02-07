@@ -29,14 +29,151 @@ echo -e "${GREEN}✅ All prerequisites met${NC}\n"
 
 # Ask for environment
 echo -e "${BLUE}🌍 Select environment:${NC}"
-echo "1) Development (localhost CORS)"
-echo "2) Production (custom domain)"
+echo "1) Development (Docker local)"
+echo "2) Production (AWS with optional custom domain)"
 read -p "Enter choice [1-2]: " ENV_CHOICE
 
 if [ "$ENV_CHOICE" = "1" ]; then
     ENVIRONMENT="dev"
     DEPLOY_CLOUDFLARE="no"
+    
+    # Check Docker for dev
+    echo -e "${YELLOW}🐳 Checking Docker...${NC}"
+    if ! command -v docker >/dev/null 2>&1; then
+        echo -e "${RED}❌ Docker not found. Please install Docker Desktop.${NC}"
+        echo -e "${YELLOW}Download from: https://www.docker.com/products/docker-desktop${NC}"
+        exit 1
+    fi
+    
+    if ! docker info >/dev/null 2>&1; then
+        echo -e "${RED}❌ Docker daemon not running. Please start Docker Desktop.${NC}"
+        exit 1
+    fi
+    
+    echo -e "${GREEN}✅ Docker is ready${NC}"
     echo -e "${GREEN}✅ Development environment selected${NC}\n"
+    
+    # Check for docker-compose.yml
+    if [ ! -f "docker-compose.yml" ]; then
+        echo -e "${YELLOW}📝 Creating docker-compose.yml...${NC}"
+        cat > docker-compose.yml << 'DOCKER_EOF'
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_URL=http://localhost:3001
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - NODE_ENV=development
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    command: npm run dev
+DOCKER_EOF
+        echo -e "${GREEN}✅ docker-compose.yml created${NC}\n"
+    fi
+    
+    # Check for Dockerfiles
+    if [ ! -f "frontend/Dockerfile" ]; then
+        echo -e "${YELLOW}📝 Creating frontend Dockerfile...${NC}"
+        cat > frontend/Dockerfile << 'DOCKERFILE_EOF'
+FROM node:18-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+EXPOSE 3000
+
+CMD ["npm", "run", "dev"]
+DOCKERFILE_EOF
+        echo -e "${GREEN}✅ frontend/Dockerfile created${NC}"
+    fi
+    
+    if [ ! -f "backend/Dockerfile" ]; then
+        echo -e "${YELLOW}📝 Creating backend Dockerfile...${NC}"
+        cat > backend/Dockerfile << 'DOCKERFILE_EOF'
+FROM node:18-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+EXPOSE 3001
+
+CMD ["npm", "run", "dev"]
+DOCKERFILE_EOF
+        echo -e "${GREEN}✅ backend/Dockerfile created${NC}\n"
+    fi
+    
+    # Start Docker containers
+    echo -e "${BLUE}🐳 Starting Docker containers...${NC}"
+    docker-compose up -d --build
+    
+    if [ $? -eq 0 ]; then
+        echo -e "${GREEN}✅ Containers started successfully${NC}\n"
+        
+        # Wait for services to be ready
+        echo -e "${YELLOW}⏳ Waiting for services to start (10 seconds)...${NC}"
+        sleep 10
+        
+        # Final summary for dev
+        echo -e "${GREEN}"
+        cat << "EOF"
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   ✅ DEVELOPMENT ENVIRONMENT READY                        ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+EOF
+        echo -e "${NC}"
+        
+        echo -e "${BLUE}📊 Development Summary:${NC}"
+        echo -e "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo -e "${GREEN}🌐 Frontend:${NC} http://localhost:3000"
+        echo -e "${GREEN}🔌 Backend:${NC}  http://localhost:3001"
+        
+        echo -e "\n${BLUE}🐳 Docker Containers:${NC}"
+        docker-compose ps
+        
+        echo -e "\n${BLUE}📝 Useful Commands:${NC}"
+        echo -e "  • View logs:    ${YELLOW}docker-compose logs -f${NC}"
+        echo -e "  • Stop:         ${YELLOW}docker-compose stop${NC}"
+        echo -e "  • Restart:      ${YELLOW}docker-compose restart${NC}"
+        echo -e "  • Rebuild:      ${YELLOW}docker-compose up -d --build${NC}"
+        echo -e "  • Remove:       ${YELLOW}docker-compose down${NC}"
+        
+        echo -e "\n${GREEN}🎉 Open http://localhost:3000 in your browser!${NC}\n"
+        
+        exit 0
+    else
+        echo -e "${RED}❌ Failed to start containers${NC}"
+        echo -e "${YELLOW}Check logs with: docker-compose logs${NC}"
+        exit 1
+    fi
 elif [ "$ENV_CHOICE" = "2" ]; then
     ENVIRONMENT="prod"
     
