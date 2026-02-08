@@ -32,16 +32,6 @@ function App() {
     }
   }
 
-  const handleCompleteTask = async (id) => {
-    try {
-      const task = tasks.find(t => t.id === id)
-      const result = await updateTask(id, { completed: !task.completed })
-      setTasks(tasks.map(t => t.id === id ? result.task : t))
-    } catch (error) {
-      console.error('Error updating task:', error)
-    }
-  }
-
   const handleDeleteTask = async (id) => {
     try {
       console.log('🗑️ Eliminando tarea:', id)
@@ -70,7 +60,6 @@ function App() {
         tasks={tasks}
         selectedTask={selectedTask}
         onSelectTask={setSelectedTask}
-        onCompleteTask={handleCompleteTask}
         onDeleteTask={handleDeleteTask}
       />
     </div>
