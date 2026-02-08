@@ -8,10 +8,12 @@ const response = require('../utils/response');
 // GET /tasks - List all tasks
 exports.listTasks = async (event) => {
   try {
+    console.log('  🔎 DynamoDB: Scan table');
     const tasks = await dynamodb.getAll();
+    console.log(`  ✅ Found ${tasks.length} tasks`);
     return response.success({ tasks });
   } catch (error) {
-    console.error('Error listing tasks:', error);
+    console.error('  ❌ Error listing tasks:', error);
     return response.error('Failed to list tasks', 500);
   }
 };
@@ -20,14 +22,18 @@ exports.listTasks = async (event) => {
 exports.createTask = async (event) => {
   try {
     const body = JSON.parse(event.body || '{}');
+    console.log('  📝 Creating task:', body.title);
     
     if (!body.title) {
+      console.log('  ⚠️ Validation failed: title required');
       return response.error('Title is required', 400);
     }
 
     // Get existing tasks to avoid color repetition
+    console.log('  🔎 DynamoDB: Scan for existing colors');
     const existingTasks = await dynamodb.getAll();
     const usedColors = new Set(existingTasks.map(t => t.color));
+    console.log(`  🎨 Used colors: ${usedColors.size}`);
     
     // Color palette
     const colors = [
@@ -44,6 +50,7 @@ exports.createTask = async (event) => {
     if (!selectedColor) {
       selectedColor = '#' + Math.floor(Math.random()*16777215).toString(16);
     }
+    console.log(`  🎨 Selected color: ${selectedColor}`);
 
     const task = {
       id: uuidv4(),
@@ -55,10 +62,12 @@ exports.createTask = async (event) => {
       updatedAt: new Date().toISOString()
     };
 
+    console.log('  💾 DynamoDB: PutItem', task.id);
     await dynamodb.create(task);
+    console.log('  ✅ Task created successfully');
     return response.success({ task }, 201);
   } catch (error) {
-    console.error('Error creating task:', error);
+    console.error('  ❌ Error creating task:', error);
     return response.error('Failed to create task', 500);
   }
 };
@@ -117,20 +126,26 @@ exports.updateTask = async (event) => {
 exports.deleteTask = async (event) => {
   try {
     const id = event.pathParameters?.id;
+    console.log('  🗑️ Deleting task:', id);
     
     if (!id) {
+      console.log('  ⚠️ Validation failed: ID required');
       return response.error('Task ID is required', 400);
     }
 
+    console.log('  🔎 DynamoDB: GetItem', id);
     const task = await dynamodb.get(id);
     if (!task) {
+      console.log('  ⚠️ Task not found');
       return response.error('Task not found', 404);
     }
 
+    console.log('  💾 DynamoDB: DeleteItem', id);
     await dynamodb.delete(id);
+    console.log('  ✅ Task deleted successfully');
     return response.success({ message: 'Task deleted successfully', id });
   } catch (error) {
-    console.error('Error deleting task:', error);
+    console.error('  ❌ Error deleting task:', error);
     return response.error('Failed to delete task', 500);
   }
 };

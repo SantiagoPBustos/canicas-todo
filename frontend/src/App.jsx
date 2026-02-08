@@ -1,49 +1,26 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import Scene3D from './components/Scene3D'
 import TaskInput from './components/TaskInput'
 import TaskTable from './components/TaskTable'
-import { getTasks, createTask, updateTask, deleteTask } from './api/tasks'
+import { useTasks } from './hooks/useTasks'
 import './App.css'
 
 function App() {
-  const [tasks, setTasks] = useState([])
-  const [selectedTask, setSelectedTask] = useState(null)
+  const { tasks, selectedTask, loadTasks, createTask, deleteTask, selectTask } = useTasks()
 
   useEffect(() => {
-    loadTasks()
-  }, [])
-
-  const loadTasks = async () => {
-    try {
-      const data = await getTasks()
-      console.log('📊 Tareas cargadas:', data)
-      setTasks(data.tasks || [])
-    } catch (error) {
-      console.error('Error loading tasks:', error)
+    // Solo cargar del backend si no hay tareas en localStorage
+    if (tasks.length === 0) {
+      console.log('📡 Cargando tareas desde backend...')
+      loadTasks()
+    } else {
+      console.log('💾 Tareas cargadas desde localStorage:', tasks.length)
     }
-  }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleCreateTask = async (taskData) => {
-    try {
-      const result = await createTask(taskData)
-      setTasks([...tasks, result.task])
-    } catch (error) {
-      console.error('Error creating task:', error)
-    }
-  }
-
-  const handleDeleteTask = async (id) => {
-    try {
-      console.log('🗑️ Eliminando tarea:', id)
-      await deleteTask(id)
-      setTasks(tasks.filter(t => t.id !== id))
-      if (selectedTask?.id === id) {
-        setSelectedTask(null)
-      }
-      console.log('✅ Tarea eliminada')
-    } catch (error) {
-      console.error('❌ Error deleting task:', error)
-    }
+  const handleCreateTask = (taskData) => {
+    console.log('📝 App: handleCreateTask llamado', taskData)
+    createTask(taskData)
   }
 
   return (
@@ -51,7 +28,7 @@ function App() {
       <Scene3D
         tasks={tasks}
         selectedTask={selectedTask}
-        onSelectTask={setSelectedTask}
+        onSelectTask={selectTask}
       />
       
       <TaskInput onCreateTask={handleCreateTask} />
@@ -59,8 +36,8 @@ function App() {
       <TaskTable
         tasks={tasks}
         selectedTask={selectedTask}
-        onSelectTask={setSelectedTask}
-        onDeleteTask={handleDeleteTask}
+        onSelectTask={selectTask}
+        onDeleteTask={deleteTask}
       />
     </div>
   )

@@ -21,6 +21,10 @@ const router = async (req, res) => {
   const path = url.pathname;
   const method = req.method;
 
+  console.log(`\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+  console.log(`📥 ${method} ${path}`);
+  console.log(`⏰ ${new Date().toISOString()}`);
+
   // Get body for POST/PUT
   let body = '';
   req.on('data', chunk => {
@@ -28,6 +32,10 @@ const router = async (req, res) => {
   });
 
   await new Promise(resolve => req.on('end', resolve));
+
+  if (body) {
+    console.log(`📦 Body:`, JSON.parse(body));
+  }
 
   // Create Lambda-like event
   const pathParts = path.split('/').filter(Boolean);
@@ -49,14 +57,19 @@ const router = async (req, res) => {
 
     // Route to handlers
     if (path === '/tasks' && method === 'GET') {
+      console.log('🔍 Handler: listTasks');
       result = await tasks.listTasks(event);
     } else if (path === '/tasks' && method === 'POST') {
+      console.log('➕ Handler: createTask');
       result = await tasks.createTask(event);
     } else if (path.match(/^\/tasks\/[^/]+$/) && method === 'GET') {
+      console.log('🔍 Handler: getTask');
       result = await tasks.getTask(event);
     } else if (path.match(/^\/tasks\/[^/]+$/) && method === 'PUT') {
+      console.log('✏️ Handler: updateTask');
       result = await tasks.updateTask(event);
     } else if (path.match(/^\/tasks\/[^/]+$/) && method === 'DELETE') {
+      console.log('🗑️ Handler: deleteTask');
       result = await tasks.deleteTask(event);
     } else {
       result = {
@@ -66,11 +79,15 @@ const router = async (req, res) => {
       };
     }
 
+    console.log(`✅ Status: ${result.statusCode}`);
+    console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`);
+
     // Send response
     res.writeHead(result.statusCode, result.headers);
     res.end(result.body);
   } catch (error) {
-    console.error('Error:', error);
+    console.error('❌ Error:', error);
+    console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`);
     res.writeHead(500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Internal server error' }));
   }
