@@ -4,8 +4,10 @@ import { useFrame } from '@react-three/fiber'
 
 let marbleCount = 0
 
-function TaskCube({ task, isSelected }) {
+function TaskCube({ task, isSelected, onHover, onClick }) {
   const radius = 0.3
+  const [hovered, setHovered] = useState(false)
+  
   const [startY] = useState(() => {
     marbleCount++
     return 1.5 + (marbleCount * 0.5)
@@ -34,20 +36,34 @@ function TaskCube({ task, isSelected }) {
     angularDamping: 0.3
   }))
 
-  // Debug: log position every second
-  /*useFrame((state) => {
-    if (Math.floor(state.clock.elapsedTime) % 5 === 0 && ref.current) {
-      console.log(`🎱 ${task.title} pos:`, ref.current.position.toArray().map(n => n.toFixed(2)))
-    }
-  })*/
+  useEffect(() => {
+    document.body.style.cursor = hovered ? 'pointer' : 'auto'
+  }, [hovered])
 
   return (
-    <mesh ref={ref} castShadow>
+    <mesh 
+      ref={ref} 
+      castShadow
+      onPointerOver={(e) => {
+        e.stopPropagation()
+        setHovered(true)
+        onHover?.(task, e)
+      }}
+      onPointerOut={(e) => {
+        e.stopPropagation()
+        setHovered(false)
+        onHover?.(null, e)
+      }}
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick?.(task)
+      }}
+    >
       <sphereGeometry args={[radius, 16, 16]} />
       <meshStandardMaterial
         color={task.color || '#ff6b6b'}
         emissive={task.color || '#ff6b6b'}
-        emissiveIntensity={isSelected ? 0.9 : 0.4}
+        emissiveIntensity={isSelected || hovered ? 0.9 : 0.4}
         roughness={0.2}
         metalness={0.7}
       />

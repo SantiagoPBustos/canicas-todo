@@ -3,7 +3,6 @@ import './TaskInput.css'
 
 function TaskInput({ onCreateTask }) {
   const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -11,11 +10,10 @@ function TaskInput({ onCreateTask }) {
 
     onCreateTask({
       title: title.trim(),
-      description: description.trim()
+      description: ''
     })
 
     setTitle('')
-    setDescription('')
   }
 
   return (
@@ -31,16 +29,6 @@ function TaskInput({ onCreateTask }) {
             onChange={(e) => setTitle(e.target.value)}
             maxLength={50}
             required
-          />
-        </div>
-        
-        <div className="form-group">
-          <label>Descripción</label>
-          <textarea
-            placeholder="Descripción opcional..."
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            maxLength={200}
           />
         </div>
         

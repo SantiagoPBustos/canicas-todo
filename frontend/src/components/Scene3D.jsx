@@ -1,7 +1,7 @@
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, PerspectiveCamera, ContactShadows } from '@react-three/drei'
 import { Physics, useSphere as usePhysicsSphere, useTrimesh } from '@react-three/cannon'
-import { useRef, useMemo } from 'react'
+import { useRef, useMemo, useState } from 'react'
 import * as THREE from 'three'
 import GlassBottle from './GlassBottle'
 import TaskCube from './TaskCube'
@@ -38,7 +38,23 @@ function BowlPhysics() {
 
 
 
-function Scene3D({ tasks, selectedTask }) {
+function Scene3D({ tasks, selectedTask, onSelectTask }) {
+  const [hoveredTask, setHoveredTask] = useState(null)
+  const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 })
+
+  const handleHover = (task, event) => {
+    if (task) {
+      setHoveredTask(task)
+      setTooltipPos({ x: event.clientX, y: event.clientY })
+    } else {
+      setHoveredTask(null)
+    }
+  }
+
+  const handleClick = (task) => {
+    onSelectTask?.(task)
+  }
+
   return (
     <div className="scene-container">
       <Canvas shadows dpr={[1, 1.5]} performance={{ min: 0.5 }} frameloop="demand">
@@ -84,12 +100,27 @@ function Scene3D({ tasks, selectedTask }) {
               key={task.id}
               task={task}
               isSelected={selectedTask?.id === task.id}
+              onHover={handleHover}
+              onClick={handleClick}
             />
           ))}
         </Physics>
         
         <ContactShadows position={[0, -4, 0]} opacity={0.5} scale={6} blur={2.5} />
       </Canvas>
+
+      {/* Tooltip */}
+      {hoveredTask && (
+        <div 
+          className="task-tooltip"
+          style={{
+            left: tooltipPos.x + 10,
+            top: tooltipPos.y + 10
+          }}
+        >
+          {hoveredTask.title}
+        </div>
+      )}
     </div>
   )
 }

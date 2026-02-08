@@ -24,7 +24,7 @@
     transform: none;
     width: auto;
     padding: 15px;
-    max-height: 40vh;
+    max-height: 30vh;
     overflow-y: auto;
   }
 }

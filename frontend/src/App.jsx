@@ -61,6 +61,7 @@ function App() {
       <Scene3D
         tasks={tasks}
         selectedTask={selectedTask}
+        onSelectTask={setSelectedTask}
       />
       
       <TaskInput onCreateTask={handleCreateTask} />
