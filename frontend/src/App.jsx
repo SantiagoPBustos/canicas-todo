@@ -6,9 +6,12 @@ import { useTasks } from './hooks/useTasks'
 import './App.css'
 
 function App() {
-  const { tasks, selectedTask, loadTasks, createTask, deleteTask, selectTask } = useTasks()
+  const { tasks, selectedTask, error, loadTasks, createTask, deleteTask, selectTask, clearError } = useTasks()
 
   useEffect(() => {
+    // Limpiar errores persistidos al iniciar
+    clearError()
+    
     // Solo cargar del backend si no hay tareas en localStorage
     if (tasks.length === 0) {
       console.log('📡 Cargando tareas desde backend...')
@@ -17,6 +20,14 @@ function App() {
       console.log('💾 Tareas cargadas desde localStorage:', tasks.length)
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Mostrar errores
+  useEffect(() => {
+    if (error) {
+      alert(error)
+      clearError()
+    }
+  }, [error, clearError])
 
   const handleCreateTask = (taskData) => {
     console.log('📝 App: handleCreateTask llamado', taskData)

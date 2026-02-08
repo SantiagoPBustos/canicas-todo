@@ -4,7 +4,8 @@ import {
   selectSelectedTask,
   selectTasksLoading,
   selectTasksError,
-  selectTask,
+  selectTask as selectTaskAction,
+  clearError as clearErrorAction,
   createTaskAsync,
   deleteTaskAsync,
   fetchTasks,
@@ -25,6 +26,7 @@ export const useTasks = () => {
     loadTasks: () => dispatch(fetchTasks()),
     createTask: (taskData) => dispatch(createTaskAsync(taskData)),
     deleteTask: (taskId) => dispatch(deleteTaskAsync(taskId)),
-    selectTask: (task) => dispatch(selectTask(task)),
+    selectTask: (task) => dispatch(selectTaskAction(task)),
+    clearError: () => dispatch(clearErrorAction()),
   }
 }

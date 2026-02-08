@@ -6,6 +6,7 @@ const initialState = {
   selectedTask: null,
   loading: false,
   error: null,
+  _deletedTaskBackup: null, // Para rollback de delete
 }
 
 // Async thunks
@@ -19,11 +20,16 @@ export const fetchTasks = createAsyncThunk(
 
 export const createTaskAsync = createAsyncThunk(
   'tasks/createTask',
-  async (taskData) => {
-    console.log('🚀 Redux: Creando tarea...', taskData)
-    const response = await tasksAPI.createTask(taskData)
-    console.log('✅ Redux: Tarea creada', response.task)
-    return response.task
+  async (taskData, { rejectWithValue }) => {
+    try {
+      console.log('🚀 Redux: Creando tarea...', taskData)
+      const response = await tasksAPI.createTask(taskData)
+      console.log('✅ Redux: Tarea creada', response.task)
+      return response.task
+    } catch (error) {
+      console.error('❌ Redux: Error al crear tarea', error)
+      return rejectWithValue(error.message)
+    }
   }
 )
 
@@ -49,6 +55,10 @@ const tasksSlice = createSlice({
     clearError: (state) => {
       state.error = null
     },
+    resetErrors: (state) => {
+      state.error = null
+      state._deletedTaskBackup = null
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -59,6 +69,7 @@ const tasksSlice = createSlice({
       })
       .addCase(fetchTasks.fulfilled, (state, action) => {
         state.loading = false
+        state.error = null
         state.items = action.payload
       })
       .addCase(fetchTasks.rejected, (state, action) => {
@@ -66,33 +77,66 @@ const tasksSlice = createSlice({
         state.error = action.error.message
       })
       // Create task
-      .addCase(createTaskAsync.pending, (state) => {
+      .addCase(createTaskAsync.pending, (state, action) => {
         console.log('⏳ Redux: createTask pending')
+        // Crear tarea temporal optimista
+        const tempTask = {
+          id: `temp-${Date.now()}`,
+          title: action.meta.arg.title,
+          description: action.meta.arg.description || '',
+          color: '#cccccc',
+          completed: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          _isTemp: true
+        }
+        state.items.push(tempTask)
       })
       .addCase(createTaskAsync.fulfilled, (state, action) => {
         console.log('✅ Redux: createTask fulfilled', action.payload)
+        // Reemplazar tarea temporal con la real del backend
+        state.items = state.items.filter(t => !t._isTemp)
         state.items.push(action.payload)
       })
       .addCase(createTaskAsync.rejected, (state, action) => {
         console.error('❌ Redux: createTask rejected', action.error)
-        state.error = 'Error al crear tarea'
+        // Revertir: eliminar tarea temporal
+        state.items = state.items.filter(t => !t._isTemp)
+        state.error = 'Error al crear tarea. Verifica tu conexión.'
       })
       // Delete task
       .addCase(deleteTaskAsync.pending, (state, action) => {
-        // Optimistic update
-        state.items = state.items.filter(t => t.id !== action.meta.arg)
-        if (state.selectedTask?.id === action.meta.arg) {
+        const taskId = action.meta.arg
+        console.log('⏳ Redux: deleteTask pending', taskId)
+        // Guardar backup de la tarea antes de eliminar
+        const taskToDelete = state.items.find(t => t.id === taskId)
+        if (taskToDelete) {
+          state._deletedTaskBackup = taskToDelete
+        }
+        // Optimistic update: eliminar inmediatamente
+        state.items = state.items.filter(t => t.id !== taskId)
+        if (state.selectedTask?.id === taskId) {
           state.selectedTask = null
         }
       })
+      .addCase(deleteTaskAsync.fulfilled, (state, action) => {
+        console.log('✅ Redux: deleteTask fulfilled')
+        // Limpiar backup
+        state._deletedTaskBackup = null
+      })
       .addCase(deleteTaskAsync.rejected, (state, action) => {
-        state.error = 'Error al eliminar tarea'
-        // Revertir cambio optimista requeriría guardar backup
+        console.error('❌ Redux: deleteTask rejected', action.error)
+        // Revertir: restaurar tarea desde backup
+        if (state._deletedTaskBackup) {
+          state.items.push(state._deletedTaskBackup)
+          state._deletedTaskBackup = null
+        }
+        state.error = 'Error al eliminar tarea. Verifica tu conexión.'
       })
   },
 })
 
-export const { selectTask, clearError } = tasksSlice.actions
+export const { selectTask, clearError, resetErrors } = tasksSlice.actions
 
 // Selectors
 export const selectAllTasks = (state) => state.tasks.items
