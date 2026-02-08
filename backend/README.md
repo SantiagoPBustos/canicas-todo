@@ -1,178 +1,45 @@
-# Tasks API Backend
+# Backend API
 
-Backend API para gestión de tareas con Lambda, API Gateway y DynamoDB.
+Node.js Lambda function with DynamoDB for task management.
 
-## 🏗️ Arquitectura
+## API Endpoints
 
 ```
-API Gateway HTTP API
-    ↓
-Lambda Functions (Node.js 18)
-    ↓
-DynamoDB Table
+GET    /tasks          - List all tasks
+POST   /tasks          - Create task
+GET    /tasks/{id}     - Get task by ID
+PUT    /tasks/{id}     - Update task
+DELETE /tasks/{id}     - Delete task
 ```
 
-## 📋 API Endpoints
+## Local Development
 
-### GET /tasks
-Lista todas las tareas
-
-**Response:**
-```json
-{
-  "tasks": [
-    {
-      "id": "uuid",
-      "title": "Mi tarea",
-      "description": "Descripción",
-      "position": { "x": 0, "y": 0, "z": 0 },
-      "color": "#3498db",
-      "completed": false,
-      "createdAt": "2026-02-06T18:00:00Z",
-      "updatedAt": "2026-02-06T18:00:00Z"
-    }
-  ]
-}
-```
-
-### POST /tasks
-Crea una nueva tarea
-
-**Request:**
-```json
-{
-  "title": "Mi tarea",
-  "description": "Descripción opcional",
-  "position": { "x": 0, "y": 0, "z": 0 },
-  "color": "#3498db"
-}
-```
-
-**Response:**
-```json
-{
-  "task": {
-    "id": "uuid",
-    "title": "Mi tarea",
-    ...
-  }
-}
-```
-
-### GET /tasks/{id}
-Obtiene una tarea específica
-
-**Response:**
-```json
-{
-  "task": {
-    "id": "uuid",
-    "title": "Mi tarea",
-    ...
-  }
-}
-```
-
-### PUT /tasks/{id}
-Actualiza una tarea
-
-**Request:**
-```json
-{
-  "title": "Título actualizado",
-  "position": { "x": 1, "y": 2, "z": 3 },
-  "completed": true
-}
-```
-
-**Response:**
-```json
-{
-  "task": {
-    "id": "uuid",
-    "title": "Título actualizado",
-    ...
-  }
-}
-```
-
-### DELETE /tasks/{id}
-Elimina una tarea
-
-**Response:**
-```json
-{
-  "message": "Task deleted successfully",
-  "id": "uuid"
-}
-```
-
-## 🚀 Desarrollo Local
-
-### Instalar dependencias
 ```bash
+# With Docker
+docker-compose up backend
+
+# Without Docker
+cd backend
 npm install
+npm start
 ```
 
-### Variables de entorno
-```bash
-export TABLE_NAME=tasks
-```
+API runs on http://localhost:3001
 
-## 📦 Estructura
-
-```
-backend/
-├── src/
-│   ├── handlers/
-│   │   └── tasks.js          # CRUD handlers
-│   └── utils/
-│       ├── dynamodb.js       # DynamoDB client
-│       └── response.js       # HTTP responses
-├── package.json
-├── buildspec.yml
-└── README.md
-```
-
-## 🔧 Despliegue
-
-El despliegue se hace automáticamente con CodePipeline cuando haces push a CodeCommit.
-
-### Manual con Terraform
-```bash
-cd ../infra/terraform
-terraform apply
-```
-
-## 📊 Modelo de Datos
-
-```javascript
-{
-  id: String,           // UUID (PK)
-  title: String,        // Título de la tarea
-  description: String,  // Descripción opcional
-  position: {           // Posición 3D en el cubo
-    x: Number,
-    y: Number,
-    z: Number
-  },
-  color: String,        // Color hex (#RRGGBB)
-  completed: Boolean,   // Estado de completado
-  createdAt: String,    // ISO timestamp
-  updatedAt: String     // ISO timestamp
-}
-```
-
-## 🧪 Testing
+## Environment Variables
 
 ```bash
-npm test
+TABLE_NAME=tasks-3d-tasks
+AWS_REGION=us-east-1
+NODE_ENV=development
 ```
 
-## 💰 Costos
+## Deployment
 
-- Lambda: $0 (1M requests/mes free tier)
-- API Gateway: $0 (1M requests/mes free tier primer año)
-- DynamoDB: $0 (25GB free tier)
+Automatic via CodePipeline when pushing to CodeCommit.
 
-**Total: $0-2/mes**
+Manual:
+```bash
+cd /path/to/project
+./deploy-to-codecommit.sh
+```
