@@ -155,11 +155,10 @@ aws_region   = "us-east-1"
 
 ## 📚 Documentation
 
-- [Infrastructure Guide](infra/terraform/README.md)
-- [Backend API](backend/README.md)
-- [Frontend Components](frontend/COMPONENTS.md)
-- [Deployment Guide](DEPLOY-GUIDE.md)
-- [Environment Management](ENVIRONMENTS.md)
+- [Infrastructure Guide](infra/terraform/README.md) - Terraform setup and deployment
+- [Backend API](backend/README.md) - API endpoints and local development
+- [Security Policy](.github/SECURITY.md) - Security best practices
+- [Contributing](.github/CONTRIBUTING.md) - How to contribute
 
 ## 🔒 Security
 
