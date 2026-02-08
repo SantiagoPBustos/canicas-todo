@@ -53,7 +53,7 @@ Enter choice [1-2]:
 Deploy custom domain? [y/N]: y
 
 📝 Cloudflare Configuration
-Enter your domain (e.g., amxops.com): tudominio.com
+Enter your domain (e.g., yourdomain.com): tudominio.com
 Enter subdomain for frontend (e.g., app): app
 Enter subdomain for backend (e.g., api): api
 Enter Cloudflare API Token: ****

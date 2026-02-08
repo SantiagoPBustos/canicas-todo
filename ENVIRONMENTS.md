@@ -16,7 +16,7 @@ CORS Origins:
 ### Producción (prod)
 ```bash
 CORS Origins:
-- https://app.amxops.com
+- https://app.yourdomain.com
 ```
 
 ## 📁 Archivos de Configuración
@@ -131,7 +131,7 @@ VITE_API_URL=http://localhost:3001
 
 ### Frontend (.env.production)
 ```bash
-VITE_API_URL=https://api.amxops.com
+VITE_API_URL=https://api.yourdomain.com
 ```
 
 ### Backend (local)
@@ -161,7 +161,7 @@ terraform output | grep environment
 ### Error CORS en producción
 Verifica que uses el dominio correcto:
 ```bash
-curl -I https://app.amxops.com
+curl -I https://app.yourdomain.com
 ```
 
 ### Cambiar de ambiente

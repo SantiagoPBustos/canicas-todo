@@ -1,101 +1,195 @@
-# Proyecto AWS - CI/CD Completo
+# 🎯 3D Task Manager
 
-Proyecto completo con infraestructura CI/CD, backend y frontend.
+A modern task management application with a 3D physics-based interface built with React Three.js, deployed on AWS with full CI/CD pipeline.
 
-## 📁 Estructura del Proyecto
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![AWS](https://img.shields.io/badge/AWS-Cloud-orange.svg)
+![React](https://img.shields.io/badge/React-18-blue.svg)
+![Three.js](https://img.shields.io/badge/Three.js-3D-green.svg)
+
+## ✨ Features
+
+- 🎮 **Interactive 3D Interface** - Physics-based marble interactions using React Three Fiber
+- 📱 **Responsive Design** - Optimized for both desktop and mobile devices
+- ☁️ **Serverless Backend** - AWS Lambda + API Gateway + DynamoDB
+- 🚀 **Full CI/CD Pipeline** - Automated deployments with AWS CodePipeline
+- 🔒 **Secure** - CloudFront OAC, CORS restrictions, IAM roles
+- 🌐 **Custom Domain** - SSL certificates with automatic DNS validation
+- 🐳 **Docker Support** - Local development environment included
+
+## 🏗️ Architecture
 
 ```
-aws/
-├── infra/
-│   └── terraform/          # Infraestructura CI/CD en Terraform
-│       ├── INDEX.md        # 👈 Empieza aquí para la documentación
-│       ├── RESUMEN.md
-│       ├── QUICKSTART.md
-│       ├── README.md
-│       ├── *.tf            # Archivos Terraform
-│       └── modules/        # Módulos reutilizables
-│
-├── backend/                # Código del backend (API)
-│   ├── src/
-│   │   ├── handlers/
-│   │   │   └── tasks.js    # CRUD handlers
-│   │   └── utils/
-│   │       ├── dynamodb.js # DynamoDB client
-│   │       └── response.js # HTTP responses
-│   ├── index.js            # Lambda router
-│   ├── package.json
-│   ├── buildspec.yml
-│   ├── package-lambda.sh
-│   ├── TESTING.md
-│   └── README.md
-│
-└── frontend/               # Código del frontend
-    └── (tu código aquí)
+┌─────────────┐      ┌──────────────┐      ┌─────────────┐
+│  CloudFront │─────▶│  S3 Bucket   │      │ API Gateway │
+│   (CDN)     │      │  (Frontend)  │      │  (Custom)   │
+└─────────────┘      └──────────────┘      └─────────────┘
+                                                   │
+                                                   ▼
+┌─────────────┐      ┌──────────────┐      ┌─────────────┐
+│ Cloudflare  │      │ CodePipeline │      │   Lambda    │
+│    (DNS)    │      │   (CI/CD)    │      │  (Backend)  │
+└─────────────┘      └──────────────┘      └─────────────┘
+                                                   │
+                                                   ▼
+                                            ┌─────────────┐
+                                            │  DynamoDB   │
+                                            │  (Database) │
+                                            └─────────────┘
 ```
 
 ## 🚀 Quick Start
 
-### 1. Desplegar Infraestructura
+### Prerequisites
+
+- Docker & Docker Compose
+- AWS CLI configured
+- Terraform 1.0+
+- Node.js 18+ (optional, for local dev without Docker)
+
+### Local Development
 
 ```bash
+# Clone the repository
+git clone <your-repo-url>
+cd aws
+
+# Start all services with Docker
+docker-compose up
+
+# Access the application
+# Frontend: http://localhost:3000
+# Backend: http://localhost:3001
+# DynamoDB Local: http://localhost:8000
+```
+
+### Deploy to AWS
+
+```bash
+# 1. Configure AWS credentials
+aws configure
+
+# 2. Store Cloudflare API token (if using custom domain)
+aws ssm put-parameter \
+  --name "/tasks-3d/cloudflare/api_token" \
+  --value "your-cloudflare-token" \
+  --type SecureString \
+  --region us-east-1
+
+# 3. Deploy infrastructure
 cd infra/terraform
-cat INDEX.md              # Lee la documentación
-./validate.sh             # Valida configuración
 terraform init
-terraform apply
+terraform apply -var-file="terraform.tfvars"
+
+# 4. Deploy application code
+cd ../..
+./deploy-to-codecommit.sh
 ```
 
-### 2. Configurar Repositorios
+## 📁 Project Structure
 
-Después del deploy, obtendrás las URLs de los repositorios:
+```
+.
+├── frontend/              # React Three.js application
+│   ├── src/
+│   │   ├── components/   # React components
+│   │   ├── api/          # API client
+│   │   └── App.jsx       # Main app
+│   ├── buildspec.yml     # CodeBuild config
+│   └── package.json
+│
+├── backend/              # Node.js Lambda API
+│   ├── src/
+│   │   ├── handlers/    # Request handlers
+│   │   └── utils/       # Utilities
+│   ├── index.js         # Lambda entry point
+│   ├── buildspec.yml    # CodeBuild config
+│   └── package.json
+│
+├── infra/terraform/      # Infrastructure as Code
+│   ├── modules/         # Reusable modules
+│   ├── *.tf            # Terraform configs
+│   └── deploy.sh       # Deployment script
+│
+├── docker-compose.yml   # Local development
+└── README.md
+```
 
+## 🎮 Usage
+
+### Desktop
+- **Hover** over a marble to see the task name
+- **Click** to select a task
+- Use the form to create new tasks
+- Click **✕** to delete a task
+
+### Mobile
+- **Tap** a marble to see the task name
+- **Tap** again to select
+- Use the **▲ Tareas** button to toggle the task list
+
+## 🔧 Configuration
+
+### Environment Variables
+
+**Frontend (.env.example)**
 ```bash
-cd infra/terraform
-terraform output codecommit_repositories
+VITE_API_URL=http://localhost:3001
 ```
 
-### 3. Clonar y Desarrollar
-
+**Backend (local)**
 ```bash
-# Instalar helper
-pip install git-remote-codecommit
-
-# Clonar repos
-cd ../../backend
-git clone codecommit::us-east-1://tu-proyecto-backend .
-
-cd ../frontend
-git clone codecommit::us-east-1://tu-proyecto-frontend .
+TABLE_NAME=tasks-3d-tasks
+AWS_REGION=us-east-1
+NODE_ENV=development
 ```
 
-## 📚 Documentación
+### Terraform Variables
 
-Toda la documentación de infraestructura está en `infra/terraform/`:
+Create `terraform.tfvars`:
+```hcl
+project_name = "tasks-3d"
+environment  = "prod"
+aws_region   = "us-east-1"
+```
 
-- **INDEX.md** - Índice de navegación
-- **RESUMEN.md** - Resumen ejecutivo
-- **QUICKSTART.md** - Guía de inicio rápido
-- **README.md** - Documentación completa
-- **ESTRUCTURA.md** - Arquitectura detallada
-- **BUILDSPEC_EXAMPLES.md** - Ejemplos de buildspec
+## 📚 Documentation
 
-## 🏗️ Infraestructura
+- [Infrastructure Guide](infra/terraform/README.md)
+- [Backend API](backend/README.md)
+- [Frontend Components](frontend/COMPONENTS.md)
+- [Deployment Guide](DEPLOY-GUIDE.md)
+- [Environment Management](ENVIRONMENTS.md)
 
-La infraestructura incluye:
+## 🔒 Security
 
-- ✅ 2 Repositorios CodeCommit (backend + frontend)
-- ✅ 2 Buckets S3 (artifacts + frontend hosting)
-- ✅ 2 Proyectos CodeBuild
-- ✅ 1 Pipeline CodePipeline
-- ✅ EventBridge triggers automáticos
-- ✅ CloudWatch Logs
-- ✅ IAM roles y policies
+- No hardcoded credentials
+- Secrets stored in AWS SSM Parameter Store
+- S3 buckets are private (CloudFront OAC only)
+- CORS properly configured
+- IAM roles follow least privilege
 
-## 💰 Costos
+See [SECURITY.md](.github/SECURITY.md) for more details.
 
-- **Primer año (Free Tier)**: $0-2/mes
-- **Después**: $2-10/mes
+## 🤝 Contributing
 
-## 📞 Soporte
+Contributions are welcome! Please read [CONTRIBUTING.md](.github/CONTRIBUTING.md) first.
 
-Para más información, consulta la documentación en `infra/terraform/INDEX.md`
+## 📝 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- [React Three Fiber](https://docs.pmnd.rs/react-three-fiber) - 3D rendering
+- [Three.js](https://threejs.org/) - 3D library
+- [AWS](https://aws.amazon.com/) - Cloud infrastructure
+- [Terraform](https://www.terraform.io/) - Infrastructure as Code
+
+## 📧 Contact
+
+For questions or support, please open an issue on GitHub.
+
+---
+
+Made with ❤️ using React, Three.js, and AWS

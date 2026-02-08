@@ -21,8 +21,6 @@ pip3 install git-remote-codecommit --quiet
 # Agregar los repositorios de CodeCommit como remotes
 echo "🔗 Configurando repositorios remotos..."
 
-cd /home/tilin/personal/conferencias/aws
-
 # Agregar remote para backend
 git remote add codecommit-backend codecommit::us-east-1://tasks-3d-backend || echo "Remote backend ya existe"
 

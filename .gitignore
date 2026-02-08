@@ -25,6 +25,9 @@ yarn.lock
 **/.terraformrc
 **/terraform.rc
 
+# Kiro CLI
+.kiro/
+
 # AWS
 .aws/
 *.pem
